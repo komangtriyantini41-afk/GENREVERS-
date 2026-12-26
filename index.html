@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GENREVERSE — PIK-R / GenRe Digital Youth Space</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(180deg, #1598FF 0%, #4DB5FF 24%, #A9DCFF 54%, #DCEEFF 78%, #FFFFFF 100%);
+      --card-bg: rgba(255, 255, 255, 0.84);
+      --card-border: rgba(21, 152, 255, 0.24);
+      --surface-bg: rgba(240, 249, 255, 0.88);
+      --text-main: #061838;
+      --text-muted: #284b78;
+      --header-bg: rgba(255, 255, 255, 0.78);
+    }
+
+    html.dark {
+      --bg-gradient: linear-gradient(180deg, #06E8FF 0%, #00B8FF 20%, #0F5ED6 46%, #0B379E 68%, #051130 87%, #020714 100%);
+      --card-bg: rgba(5, 17, 48, 0.72);
+      --card-border: rgba(125, 232, 255, 0.28);
+      --surface-bg: rgba(2, 7, 20, 0.72);
+      --text-main: #F4FAFF;
+      --text-muted: #BAE6FD;
+      --header-bg: rgba(2, 7, 20, 0.72);
+    }
+
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      color: var(--text-main);
+      touch-action: manipulation;
+    }
+
+    body {
+      background: var(--bg-gradient) fixed no-repeat;
+      background-size: 100% 100%;
+      transition: color 0.22s ease;
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 14px 34px -14px rgba(2, 7, 20, 0.35);
+    }
+
+    .glass-surface {
+      background: var(--surface-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .glass-header {
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .muted-copy {
+      color: var(--text-muted);
+    }
+
+    .eq-frame-cyan {
+      box-shadow: 0 0 0 2px #06E8FF, 0 10px 24px rgba(6, 232, 255, 0.35);
+      border-color: #06E8FF !important;
+    }
+
+    .eq-frame-gold {
+      box-shadow: 0 0 0 2px #FBBF24, 0 10px 24px rgba(251, 191, 36, 0.35);
+      border-color: #FBBF24 !important;
+    }
+
+    .eq-accent-aurora {
+      background: linear-gradient(135deg, rgba(6, 232, 255, 0.22), rgba(15, 94, 214, 0.32)) !important;
+    }
+
+    .mem-card {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .mem-card:active {
+      transform: scale(0.96);
+    }
+
+    .toast-enter {
+      animation: toastIn 0.2s ease-out;
+    }
+
+    @keyframes toastIn {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    button, [role="button"], input, select, textarea {
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-400 selection:text-slate-950">
+  <!-- Non-blocking toast container -->
+  <div id="toast-container" class="fixed bottom-24 right-4 z-[140] flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-40 glass-header">
+    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <button type="button" data-action="nav" data-page="home" class="flex items-center gap-2.5 text-left cursor-pointer min-w-0">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#06E8FF] to-[#0F5ED6] text-slate-950 font-black flex items-center justify-center shadow shrink-0">✦</span>
+        <div class="leading-tight min-w-0">
+          <div class="font-black tracking-tight text-base truncate">GENREVERSE</div>
+          <div class="text-[10px] font-semibold muted-copy truncate">PIK-R / GenRe</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- XP / Petir & Streak Pill -->
+        <button type="button" data-action="nav" data-page="rewards" class="px-3 py-1.5 rounded-full glass-surface text-xs font-extrabold flex items-center gap-1.5 cursor-pointer hover:opacity-90">
+          <span>⚡ <span id="hdr-xp">0</span></span>
+          <span class="opacity-40">|</span>
+          <span>🔥 <span id="hdr-streak">0</span></span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle-btn" type="button" data-action="toggle-theme" aria-label="Ganti Mode Gelap atau Terang" class="w-9 h-9 rounded-full glass-surface flex items-center justify-center text-sm cursor-pointer hover:opacity-90">
+          <span id="theme-icon">🌙</span>
+        </button>
+
+        <!-- Admin Pill (No password hint in UI) -->
+        <button id="admin-pill-btn" type="button" data-action="admin-pill" class="px-3 py-1.5 rounded-full glass-surface text-xs font-extrabold flex items-center gap-1 cursor-pointer hover:opacity-90">
+          <span id="admin-lock-icon">🔒</span>
+          <span>Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-5 pb-28 space-y-5">
+    <!-- ==================== BERANDA ==================== -->
+    <section id="page-home" class="page-view space-y-5">
+      <div class="glass-card rounded-3xl p-6 space-y-4">
+        <div class="inline-flex flex-col px-3.5 py-1.5 rounded-2xl bg-sky-500/15 border border-cyan-300/30 w-fit">
+          <span data-copy="hero_badge" class="text-xs font-extrabold">✨ Welcome to PIK-R Space</span>
+          <span class="text-[10px] muted-copy font-semibold">Selamat Datang di Ruang GenRe</span>
+        </div>
+
+        <div class="space-y-1">
+          <h1 data-copy="hero_title" class="text-2xl sm:text-3xl font-black tracking-tight">Hai, Sobat GenRe! 👋</h1>
+          <p data-copy="hero_subtitle" class="text-sm muted-copy leading-relaxed">
+            Ruang digital remaja untuk belajar info GenRe, bermain game &amp; kuis kritis, berbagi suara, dan saling menjaga.
+          </p>
+        </div>
+
+        <div class="glass-surface rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <div>
+              <span>Progress &amp; Streak</span>
+              <div class="text-[10px] muted-copy font-medium">Kemajuan &amp; Runtutan Hari</div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 font-extrabold">🔥 <span id="hero-streak">0</span> hari</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <div class="text-2xl font-black"><span id="hero-xp">0</span> <span class="text-xs font-bold muted-copy">XP / Petir ⚡</span></div>
+            <button type="button" data-action="nav" data-page="rewards" class="px-3 py-1.5 rounded-xl bg-[#0F5ED6] hover:bg-[#0B379E] text-white text-xs font-extrabold cursor-pointer">
+              Rewards / Tukar Petir ⚡
+            </button>
+          </div>
+          <div class="text-xs font-semibold muted-copy">Lencana Aktif: <strong id="hero-badge" class="opacity-100">Anggota Baru</strong></div>
+          <div class="w-full h-2.5 rounded-full bg-black/15 dark:bg-white/15 overflow-hidden">
+            <div id="hero-xp-bar" class="h-full rounded-full bg-gradient-to-r from-[#06E8FF] to-amber-300 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Bilingual Quick Cards -->
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" data-action="nav" data-page="explore" class="glass-card rounded-2xl p-4 text-left space-y-2 cursor-pointer hover:scale-[1.01] transition">
+          <span class="text-2xl block">🔍</span>
+          <div>
+            <div class="font-black text-sm sm:text-base">Explore</div>
+            <div class="text-[11px] muted-copy font-semibold">Ruang Informasi</div>
+          </div>
+        </button>
+
+        <button type="button" data-action="nav" data-page="games" class="glass-card rounded-2xl p-4 text-left space-y-2 cursor-pointer hover:scale-[1.01] transition">
+          <span class="text-2xl block">🎮</span>
+          <div>
+            <div class="font-black text-sm sm:text-base">Games</div>
+            <div class="text-[11px] muted-copy font-semibold">Permainan &amp; Kuis</div>
+          </div>
+        </button>
+
+        <button type="button" data-action="nav" data-page="voice" class="glass-card rounded-2xl p-4 text-left space-y-2 cursor-pointer hover:scale-[1.01] transition">
+          <span class="text-2xl block">💬</span>
+          <div>
+            <div class="font-black text-sm sm:text-base">Voice Wall</div>
+            <div class="text-[11px] muted-copy font-semibold">Papan Suara</div>
+          </div>
+        </button>
+
+        <button type="button" data-action="nav" data-page="safe" class="glass-card rounded-2xl p-4 text-left space-y-2 cursor-pointer hover:scale-[1.01] transition">
+          <span class="text-2xl block">🛡️</span>
+          <div>
+            <div class="font-black text-sm sm:text-base">Safe Space</div>
+            <div class="text-[11px] muted-copy font-semibold">Ruang Aman</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Daily Mood Check-in -->
+      <div class="glass-card rounded-3xl p-5 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="font-black text-base">Daily Mood Check 🌈</h2>
+            <p class="text-[11px] muted-copy font-semibold">Cek Suasana Hati Hari Ini · +10 Petir ⚡</p>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full glass-surface">🔒 Privat</span>
+        </div>
+        <div class="grid grid-cols-5 gap-2">
+          <button type="button" data-action="mood" data-emoji="😌" data-label="Tenang" class="glass-surface py-3 rounded-xl flex flex-col items-center gap-0.5 cursor-pointer hover:opacity-90">
+            <span class="text-xl">😌</span><span class="text-[10px] font-bold">Tenang</span>
+          </button>
+          <button type="button" data-action="mood" data-emoji="😊" data-label="Senang" class="glass-surface py-3 rounded-xl flex flex-col items-center gap-0.5 cursor-pointer hover:opacity-90">
+            <span class="text-xl">😊</span><span class="text-[10px] font-bold">Senang</span>
+          </button>
+          <button type="button" data-action="mood" data-emoji="😰" data-label="Cemas" class="glass-surface py-3 rounded-xl flex flex-col items-center gap-0.5 cursor-pointer hover:opacity-90">
+            <span class="text-xl">😰</span><span class="text-[10px] font-bold">Cemas</span>
+          </button>
+          <button type="button" data-action="mood" data-emoji="😔" data-label="Sedih" class="glass-surface py-3 rounded-xl flex flex-col items-center gap-0.5 cursor-pointer hover:opacity-90">
+            <span class="text-xl">😔</span><span class="text-[10px] font-bold">Sedih</span>
+          </button>
+          <button type="button" data-action="mood" data-emoji="💙" data-label="Butuh Dukungan" class="glass-surface py-3 rounded-xl flex flex-col items-center gap-0.5 cursor-pointer hover:opacity-90">
+            <span class="text-xl">💙</span><span class="text-[10px] font-bold">Dukungan</span>
+          </button>
+        </div>
+        <p id="mood-status" class="text-xs font-extrabold"></p>
+      </div>
+
+      <!-- Real Talk Quotes -->
+      <div class="glass-card rounded-3xl p-5 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="font-black text-base">Real Talk</h2>
+            <p class="text-[11px] muted-copy font-semibold">Kutipan Reflektif GenRe</p>
+          </div>
+          <button type="button" data-action="rt-next" class="px-3 py-1.5 rounded-xl bg-[#0F5ED6] text-white text-xs font-extrabold cursor-pointer">Acak ↻</button>
+        </div>
+        <div id="rt-box" class="glass-surface rounded-2xl p-4 space-y-1.5"></div>
+      </div>
+
+      <!-- Today's Question -->
+      <div class="glass-card rounded-3xl p-5 space-y-3">
+        <div>
+          <h2 class="font-black text-base">Today's Question</h2>
+          <p class="text-[11px] muted-copy font-semibold">Pertanyaan Hari Ini · Masuk ke Kotak Admin</p>
+        </div>
+        <p id="qotd-question" class="text-base sm:text-lg font-black leading-snug"></p>
+        <input id="qotd-input" type="text" placeholder="Tulis jawaban jujurmu secara anonim..." class="w-full rounded-xl glass-surface px-4 py-3 text-sm outline-none" />
+        <button type="button" data-action="submit-qotd" class="w-full py-3 rounded-xl bg-[#0F5ED6] hover:bg-[#0B379E] text-white font-black text-sm cursor-pointer">
+          Kirim Jawaban (+10 ⚡)
+        </button>
+        <p id="qotd-status" class="text-xs font-bold muted-copy"></p>
+      </div>
+    </section>
+
+    <!-- ==================== EXPLORE / RUANG INFORMASI ==================== -->
+    <section id="page-explore" class="page-view hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 space-y-3">
+        <div>
+          <h2 class="text-xl font-black">Explore</h2>
+          <p class="text-xs muted-copy font-semibold">Ruang Informasi · Artikel &amp; Poin GenRe (dapat dikelola penuh di Admin CMS)</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="explore-search" type="text" placeholder="Cari topik: PUP, Kespro, NAPZA, Anti-Bullying..." class="flex-1 rounded-xl glass-surface px-4 py-2.5 text-sm outline-none" />
+          <select id="explore-category" class="rounded-xl glass-surface px-4 py-2.5 text-xs font-extrabold outline-none">
+            <option value="Semua">Semua Kategori</option>
+            <option value="8 Substansi GenRe">8 Substansi GenRe</option>
+            <option value="Kesehatan Reproduksi">Kesehatan Reproduksi</option>
+            <option value="Anti-Bullying">Anti-Bullying</option>
+            <option value="Life Plan">Life Plan</option>
+          </select>
+        </div>
+      </div>
+      <div id="explore-grid" class="grid sm:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- ==================== GAMES / PERMAINAN ==================== -->
+    <section id="page-games" class="page-view hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 space-y-3">
+        <div>
+          <h2 class="text-xl font-black">Games</h2>
+          <p class="text-xs muted-copy font-semibold">Permainan &amp; Kuis · Pilih mode permainan di bawah</p>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-action="game-tab" data-gtab="memory" id="gtab-memory" class="py-2.5 px-2 rounded-xl bg-[#0F5ED6] text-white text-xs font-extrabold cursor-pointer">
+            <div>Memory Match</div>
+            <div class="text-[10px] opacity-85 font-medium">Cocokkan Kartu 👌</div>
+          </button>
+          <button type="button" data-action="game-tab" data-gtab="myths" id="gtab-myths" class="py-2.5 px-2 rounded-xl glass-surface text-xs font-extrabold cursor-pointer">
+            <div>Mitos vs Fakta</div>
+            <div class="text-[10px] muted-copy font-medium">Pilih Dulu</div>
+          </button>
+          <button type="button" data-action="game-tab" data-gtab="quiz" id="gtab-quiz" class="py-2.5 px-2 rounded-xl glass-surface text-xs font-extrabold cursor-pointer">
+            <div>Kuis Refleksi</div>
+            <div class="text-[10px] muted-copy font-medium">5 Soal Kritis</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. Memory Match -->
+      <div id="gpanel-memory" class="glass-card rounded-3xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-black">Memory Match</h3>
+            <p class="text-xs muted-copy font-semibold">Permainan Ingatan · Kartu tertutup menampilkan <strong>👌</strong> sebelum dibalik</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="mem-deck" class="rounded-xl glass-surface px-3 py-2 text-xs font-extrabold outline-none">
+              <option value="genre8">Tema: 8 Substansi GenRe</option>
+              <option value="antibullying">Tema: Anti-Bullying</option>
+              <option value="lifeplan">Tema: Life Plan</option>
+            </select>
+            <button type="button" data-action="mem-round" class="px-3.5 py-2 rounded-xl bg-[#0F5ED6] text-white text-xs font-extrabold cursor-pointer">Ronde Baru</button>
+          </div>
+        </div>
+        <div id="mem-meta" class="glass-surface rounded-xl px-3.5 py-2 text-xs font-extrabold"></div>
+        <div id="mem-win" class="hidden rounded-xl bg-emerald-500/20 border border-emerald-400/50 p-3.5 text-xs font-extrabold flex flex-wrap items-center justify-between gap-2">
+          <span>🎉 Menang! +25 Petir ⚡ masuk ke saldomu.</span>
+          <button type="button" data-action="mem-round" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white cursor-pointer">Mainkan Ronde Berikutnya</button>
+        </div>
+        <div id="mem-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- 2. Mitos vs Fakta -->
+      <div id="gpanel-myths" class="hidden glass-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-black">Mitos vs Fakta</h3>
+            <p class="text-xs muted-copy font-semibold">Pilih dulu Mitos atau Fakta sebelum penjelasan muncul</p>
+          </div>
+          <span id="myths-score" class="px-3 py-1 rounded-full glass-surface text-xs font-extrabold">Skor: 0</span>
+        </div>
+        <div id="myths-grid" class="grid md:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <!-- 3. Kuis Refleksi GenRe (5 Critical Questions) -->
+      <div id="gpanel-quiz" class="hidden glass-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-black">Kuis Refleksi GenRe</h3>
+            <p class="text-xs muted-copy font-semibold">5 Skenario Kritis Remaja</p>
+          </div>
+          <span id="quiz-score" class="px-3 py-1 rounded-full glass-surface text-xs font-extrabold">Skor: 0/75</span>
+        </div>
+        <div id="quiz-box" class="glass-surface rounded-2xl p-4 space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VOICE WALL / PAPAN SUARA ==================== -->
+    <section id="page-voice" class="page-view hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-black">Voice Wall</h2>
+            <p class="text-xs muted-copy font-semibold">Papan Suara · Kiriman anonim langsung tampil ke publik (+10 ⚡)</p>
+          </div>
+          <span id="voice-badge-pill" class="px-3 py-1 rounded-full glass-surface text-xs font-extrabold">Anonim · Anggota Baru</span>
+        </div>
+        <select id="voice-topic" class="rounded-xl glass-surface px-3 py-2 text-xs font-extrabold outline-none">
+          <option value="Semangat &amp; Dukungan">Semangat &amp; Dukungan</option>
+          <option value="Pertanyaan GenRe">Pertanyaan GenRe</option>
+          <option value="Anti-Bullying">Anti-Bullying</option>
+          <option value="Relasi Sehat">Relasi Sehat</option>
+        </select>
+        <textarea id="voice-text" rows="3" placeholder="Tulis pesan semangat, pertanyaan, atau suara hatimu..." class="w-full rounded-xl glass-surface p-3.5 text-sm outline-none"></textarea>
+        <button type="button" data-action="post-voice" class="px-5 py-2.5 rounded-xl bg-[#0F5ED6] hover:bg-[#0B379E] text-white text-sm font-extrabold cursor-pointer">
+          Kirim ke Publik (+10 ⚡)
+        </button>
+      </div>
+      <div id="voice-grid" class="grid md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- ==================== SAFE SPACE / RUANG AMAN ==================== -->
+    <section id="page-safe" class="page-view hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 space-y-4">
+        <div>
+          <h2 class="text-xl font-black">Safe Space</h2>
+          <p class="text-xs muted-copy font-semibold">Ruang Aman · Tiket konsultasi privat &amp; pelacakan status</p>
+        </div>
+
+        <div class="glass-surface rounded-2xl p-4 text-xs space-y-1">
+          <div class="font-black">Alur 3 Langkah Safe Space:</div>
+          <div>1. <strong>Cerita Anonim:</strong> Pilih kategori &amp; tulis kondisi tanpa identitas asli.</div>
+          <div>2. <strong>Simpan Kode Tiket:</strong> Sistem membuat kode <code class="font-mono font-bold">SAFE-XXXX</code>.</div>
+          <div>3. <strong>Cek Status &amp; Balasan:</strong> Cari kode tiket di bawah untuk melihat respons konselor.</div>
+        </div>
+
+        <div class="rounded-2xl bg-rose-500/20 border border-rose-400/50 p-3.5 text-xs font-semibold">
+          <strong>Peringatan Darurat:</strong> Jika ada ancaman keselamatan fisik atau krisis segera, hubungi guru BK, orang tua/wali tepercaya, atau layanan darurat setempat.
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <select id="safe-category" class="rounded-xl glass-surface px-3.5 py-2.5 text-sm font-bold outline-none">
+            <option value="Anti-Bullying">Kasus Perundungan / Bullying</option>
+            <option value="Kesehatan Mental">Kesehatan Mental / Stres</option>
+            <option value="Batas &amp; Relasi">Relasi &amp; Batas Diri</option>
+            <option value="Konsultasi Privat">Konsultasi Privat Lainnya</option>
+          </select>
+          <input id="safe-alias" type="text" placeholder="Nama samaran / inisial (opsional)" class="rounded-xl glass-surface px-3.5 py-2.5 text-sm outline-none" />
+        </div>
+        <textarea id="safe-detail" rows="4" placeholder="Ceritakan kronologi atau kebutuhan dukunganmu secara rahasia..." class="w-full rounded-xl glass-surface p-3.5 text-sm outline-none"></textarea>
+        <button type="button" data-action="create-safe" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold cursor-pointer">
+          Buat Tiket Safe Space
+        </button>
+
+        <div class="pt-4 border-t border-cyan-300/25 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-black">Cek Kode Tiket &amp; Status</h3>
+            <input id="safe-lookup" type="text" placeholder="Cari SAFE-XXXX..." class="rounded-xl glass-surface px-3 py-1.5 text-xs font-mono outline-none" />
+          </div>
+          <div id="safe-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== REWARDS / TUKAR PETIR ⚡ ==================== -->
+    <section id="page-rewards" class="page-view hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-black">Rewards</h2>
+            <p class="text-xs muted-copy font-semibold">Tukar Petir ⚡ &amp; Inventaris · Kepemilikan 1x dengan Pakai / Lepas</p>
+          </div>
+          <span class="px-3.5 py-1.5 rounded-full glass-surface text-xs font-extrabold">Saldo: ⚡ <span id="rewards-xp">0</span></span>
+        </div>
+
+        <div id="inv-preview" class="glass-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase muted-copy">Preview Terpasang</div>
+            <div class="text-sm font-black">Anonim · <span id="inv-badge-text">Anggota Baru</span></div>
+          </div>
+          <span id="inv-frame-text" class="text-xs font-bold px-3 py-1 rounded-full glass-surface">Frame: Standar</span>
+        </div>
+
+        <div id="inv-list" class="grid sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-5 space-y-3">
+        <h3 class="text-base font-black">Katalog Reward &amp; Event</h3>
+        <div id="rewards-grid" class="grid sm:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ISOLATED ADMIN GOD-VIEW ==================== -->
+    <section id="page-admin" class="page-view hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-300/40">God-View Admin</span>
+          <h2 class="text-xl font-black mt-1">Konsol Admin GENREVERSE</h2>
+          <p class="text-xs muted-copy">Terisolasi dari navigasi bawah publik · Perubahan langsung aktif ke publik.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-action="export-json" class="px-3 py-2 rounded-xl glass-surface text-xs font-extrabold cursor-pointer">Export JSON</button>
+          <button type="button" data-action="lock-admin" class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold cursor-pointer">Kunci</button>
+        </div>
+      </div>
+
+      <!-- Telemetry -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs muted-copy font-bold">Total Kunjungan</div>
+          <div id="adm-visits" class="text-2xl font-black mt-1">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs muted-copy font-bold">Jawaban QOTD</div>
+          <div id="adm-qotd" class="text-2xl font-black mt-1">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs muted-copy font-bold">Post Voice Wall</div>
+          <div id="adm-voice" class="text-2xl font-black mt-1">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs muted-copy font-bold">Tiket Safe Space</div>
+          <div id="adm-safe" class="text-2xl font-black mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Tabs -->
+      <div class="flex flex-wrap gap-2 text-xs font-extrabold">
+        <button type="button" data-action="admin-tab" data-atab="inbox" class="atab px-4 py-2 rounded-xl bg-[#0F5ED6] text-white cursor-pointer">Inbox &amp; Moderasi</button>
+        <button type="button" data-action="admin-tab" data-atab="cms" class="atab px-4 py-2 rounded-xl glass-surface cursor-pointer">CMS CRUD Penuh</button>
+        <button type="button" data-action="admin-tab" data-atab="safe" class="atab px-4 py-2 rounded-xl glass-surface cursor-pointer">Safe Space</button>
+        <button type="button" data-action="admin-tab" data-atab="cache" class="atab px-4 py-2 rounded-xl glass-surface cursor-pointer">Reset Cache / Data</button>
+      </div>
+
+      <div id="apanel-inbox" class="apanel glass-card rounded-3xl p-5 space-y-4"></div>
+      <div id="apanel-cms" class="apanel hidden glass-card rounded-3xl p-5 space-y-5"></div>
+      <div id="apanel-safe" class="apanel hidden glass-card rounded-3xl p-5 space-y-3"></div>
+      <div id="apanel-cache" class="apanel hidden glass-card rounded-3xl p-5 space-y-3">
+        <h3 class="text-base font-black">Reset Cache Lokal / Reset Data</h3>
+        <p class="text-xs muted-copy">Menghapus data tersimpan di <code class="font-mono">genreverse_v7_</code> dan mengembalikan XP, Petir ⚡, serta streak ke 0.</p>
+        <button type="button" data-action="reset-data" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold cursor-pointer">Reset Local Cache &amp; Data</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Public Bottom Navigation Dock (Hidden in Admin) -->
+  <nav id="bottom-dock" aria-label="Navigasi Bawah" class="fixed bottom-0 inset-x-0 z-40 glass-header">
+    <div class="max-w-4xl mx-auto px-2 py-1.5 grid grid-cols-5 gap-1">
+      <button type="button" data-action="nav" data-page="home" data-nav="home" class="dock-btn py-1.5 rounded-xl flex flex-col items-center cursor-pointer">
+        <span class="text-base leading-none">🏠</span>
+        <span class="text-[10px] font-extrabold leading-tight mt-0.5">Home</span>
+        <span class="text-[9px] muted-copy leading-none">Beranda</span>
+      </button>
+      <button type="button" data-action="nav" data-page="explore" data-nav="explore" class="dock-btn py-1.5 rounded-xl flex flex-col items-center cursor-pointer">
+        <span class="text-base leading-none">🔍</span>
+        <span class="text-[10px] font-extrabold leading-tight mt-0.5">Explore</span>
+        <span class="text-[9px] muted-copy leading-none">Informasi</span>
+      </button>
+      <button type="button" data-action="nav" data-page="games" data-nav="games" class="dock-btn py-1.5 rounded-xl flex flex-col items-center cursor-pointer">
+        <span class="text-base leading-none">🎮</span>
+        <span class="text-[10px] font-extrabold leading-tight mt-0.5">Games</span>
+        <span class="text-[9px] muted-copy leading-none">Permainan</span>
+      </button>
+      <button type="button" data-action="nav" data-page="voice" data-nav="voice" class="dock-btn py-1.5 rounded-xl flex flex-col items-center cursor-pointer">
+        <span class="text-base leading-none">💬</span>
+        <span class="text-[10px] font-extrabold leading-tight mt-0.5">Voice</span>
+        <span class="text-[9px] muted-copy leading-none">Suara</span>
+      </button>
+      <button type="button" data-action="nav" data-page="safe" data-nav="safe" class="dock-btn py-1.5 rounded-xl flex flex-col items-center cursor-pointer">
+        <span class="text-base leading-none">🛡️</span>
+        <span class="text-[10px] font-extrabold leading-tight mt-0.5">Safe</span>
+        <span class="text-[9px] muted-copy leading-none">Ruang Aman</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Reader Modal -->
+  <div id="reader-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="rm-cat" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full glass-surface"></span>
+          <h3 id="rm-title" class="text-xl font-black mt-2"></h3>
+        </div>
+        <button type="button" data-action="close-reader" class="px-3 py-1.5 rounded-xl glass-surface text-xs font-extrabold cursor-pointer">Tutup</button>
+      </div>
+      <p id="rm-summary" class="text-sm font-bold"></p>
+      <div id="rm-body" class="text-sm muted-copy leading-relaxed space-y-2.5"></div>
+      <ul id="rm-points" class="list-disc pl-5 text-xs space-y-1"></ul>
+    </div>
+  </div>
+
+  <!-- Admin Auth Modal (NO hint in UI) -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black">Masuk Mode Admin</h3>
+        <button type="button" data-action="close-auth" class="px-2.5 py-1 rounded-lg glass-surface text-xs font-bold cursor-pointer">Tutup</button>
+      </div>
+      <p class="text-xs muted-copy">Masukkan sandi admin untuk membuka konsol God-View.</p>
+      <input id="auth-password" type="password" placeholder="Sandi admin" class="w-full rounded-xl glass-surface px-3.5 py-2.5 text-sm outline-none" />
+      <button type="button" data-action="submit-auth" class="w-full py-2.5 rounded-xl bg-[#0F5ED6] text-white text-sm font-extrabold cursor-pointer">Masuk</button>
+    </div>
+  </div>
+
+  <script>
+    const NS = 'genreverse_v7_';
+    const STATE_KEY = NS + 'state';
+    const AUTH_KEY = NS + 'admin_auth';
+
+    function todayISO() { return new Date().toISOString().slice(0, 10); }
+
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function toast(msg) {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast-enter glass-card rounded-2xl px-4 py-3 text-xs font-extrabold';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    async function hashSalted(secret, salt) {
+      const data = new TextEncoder().encode(`${salt}:${secret}`);
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      let h = 2166136261;
+      const str = `${salt}:${secret}`;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16).padStart(8, '0');
+    }
+
+    async function ensureSeedAuth() {
+      if (localStorage.getItem(AUTH_KEY)) return;
+      const salt = 'grv_v7_salt_2026';
+      const hash = await hashSalted('tryin1204', salt);
+      localStorage.setItem(AUTH_KEY, JSON.stringify({ salt, hash }));
+    }
+
+    function defaultState() {
+      return {
+        dark: false,
+        xp: 0,
+        streak: { count: 0, lastDate: '' },
+        equippedFrame: 'default',
+        equippedAccent: 'default',
+        equippedBadge: 'Anggota Baru',
+        inventory: {
+          frames: ['default'],
+          accents: ['default'],
+          badges: ['Anggota Baru']
+        },
+        copy: {
+          hero_badge: '✨ Welcome to PIK-R Space',
+          hero_title: 'Hai, Sobat GenRe! 👋',
+          hero_subtitle: 'Ruang digital remaja untuk belajar info GenRe, bermain game & kuis kritis, berbagi suara, dan saling menjaga.'
+        },
+        realTalk: [
+          { id: 'rt1', tag: 'Fokus Diri', quote: '"Tidak semua komentar perlu dibalas; fokuskan energimu pada masa depanmu."', sub: 'Batas digital menjaga kesehatan mental.' },
+          { id: 'rt2', tag: 'PUP', quote: '"Menyiapkan diri sebelum menikah bukan menunda bahagia, tapi menguatkan fondasi."', sub: 'Pendidikan & kematangan emosi adalah modal utama.' },
+          { id: 'rt3', tag: 'Empati', quote: '"Diam saat melihat perundungan bukan netral; jadilah upstander yang berani melapor."', sub: 'Sekolah aman dimulai dari kita.' }
+        ],
+        rtIdx: 0,
+        todayQuestion: 'Apa satu kebiasaan sehat yang ingin kamu pertahankan bulan ini?',
+        todayAnswers: [],
+        articles: [
+          { id: 'kb1', category: '8 Substansi GenRe', title: 'Pendewasaan Usia Perkawinan (PUP)', summary: 'Kesiapan fisik, mental, emosi, dan ekonomi sebelum berkeluarga.', body: 'PUP mendorong remaja menuntaskan pendidikan, membangun keterampilan kerja, dan menyiapkan kemandirian sebelum menikah.', points: ['Selesaikan pendidikan dasar & menengah', 'Kenali kesiapan emosi & finansial', 'Diskusikan rencana hidup bersama mentor'] },
+          { id: 'kb2', category: 'Kesehatan Reproduksi', title: 'Literasi Kesehatan Reproduksi Remaja', summary: 'Memahami tubuh secara ilmiah dan menjaga batas diri.', body: 'Informasi kesehatan reproduksi yang akurat membantu remaja mencegah risiko dan menjaga privasi.', points: ['Rujuk ke sumber medis resmi', 'Pahami persetujuan & batas tubuh', 'Konsultasi terbuka dengan pembina PIK-R'] },
+          { id: 'kb3', category: 'Anti-Bullying', title: 'Strategi Upstander Anti-Bullying', summary: 'Langkah aman menghadapi perundungan verbal maupun digital.', body: 'Simpan bukti secara aman, dukung korban secara empatik, dan laporkan ke guru BK atau konselor sebaya.', points: ['Jangan ikut menyebarkan konten', 'Dampingi teman secara privat', 'Laporkan dengan bukti faktual'] },
+          { id: 'kb4', category: 'Life Plan', title: 'Merancang Peta Rencana Hidup', summary: 'Mengubah target besar menjadi langkah mingguan.', body: 'Rencana hidup membantu remaja menetapkan prioritas belajar, tabungan, dan keterampilan.', points: ['Tetapkan target realistis', 'Evaluasi progres tiap bulan', 'Jaga keseimbangan istirahat'] }
+        ],
+        myths: [
+          { id: 'm1', category: 'Anti-Bullying', statement: 'Melapor kasus perundungan ke guru BK sama saja mencari masalah.', isMyth: true, xp: 10, explanation: 'Mitos. Melapor adalah langkah perlindungan agar korban mendapat pendampingan.' },
+          { id: 'm2', category: '8 Substansi GenRe', statement: 'Konseling PIK-R terbuka untuk semua remaja, bukan hanya yang bermasalah.', isMyth: false, xp: 10, explanation: 'Fakta. PIK-R adalah ruang tumbuh bersama dan dukungan sebaya.' },
+          { id: 'm3', category: 'Kesehatan Reproduksi', statement: 'Membagikan foto teman di grup tanpa izin termasuk pelanggaran privasi.', isMyth: false, xp: 10, explanation: 'Fakta. Penyebaran foto tanpa izin melanggar martabat & etika digital.' },
+          { id: 'm4', category: 'Life Plan', statement: 'Menolak ajakan teman pasti merusak persahabatan selamanya.', isMyth: true, xp: 10, explanation: 'Mitos. Pertemanan sehat menghormati batas diri masing-masing.' }
+        ],
+        mythClaimed: [],
+        quiz: [
+          { id: 'q1', topic: 'PUP', q: 'Teman mengajak menikah muda karena "saling cinta" meski belum lulus. Analisis paling kritis?', opts: ['Cinta sudah cukup', 'Kesiapan pendidikan, emosi, & ekonomi adalah fondasi PUP', 'Menikah muda wajib'], ans: 1, xp: 15, reflection: 'PUP memastikan kapasitas hidup matang sebelum membangun keluarga.' },
+          { id: 'q2', topic: 'Cyberbullying', q: 'Video aib teman beredar di grup kelas. Langkah paling bertanggung jawab?', opts: ['Simpan video', 'Hentikan penyebaran, dukung korban, & lapor BK/PIK-R', 'Balas mengejek'], ans: 1, xp: 15, reflection: 'Memutus rantai penyebaran melindungi martabat sesama.' },
+          { id: 'q3', topic: 'Batas Relasi', q: 'Pasangan memaksa membuka ponselmu demi "bukti sayang". Sikap tepat?', opts: ['Beri akses penuh', 'Tegaskan batas privasi sehat dengan komunikasi jujur', 'Balas menyadap'], ans: 1, xp: 15, reflection: 'Kepercayaan lahir dari keterbukaan sukarela, bukan paksaan.' },
+          { id: 'q4', topic: 'Literasi Info', q: 'Akun anonim menjual suplemen instan tanpa uji klinis. Respons kritis?', opts: ['Beli karena viral', 'Verifikasi rujukan medis resmi & waspadai klaim instan', 'Sebarkan ke grup'], ans: 1, xp: 15, reflection: 'Klaim kesehatan tanpa bukti ilmiah berisiko.' },
+          { id: 'q5', topic: 'Tekanan Sebaya', q: 'Ditawari rokok/vape agar dianggap solid. Strategi terbaik?', opts: ['Coba sekali', 'Tolak singkat & tegas lalu alihkan aktivitas', 'Berdebat panjang'], ans: 1, xp: 15, reflection: 'Penolakan singkat dan konsisten mengurangi tekanan sosial.' }
+        ],
+        quizClaimed: [],
+        voicePosts: [
+          { id: 'vw_1', topic: 'Semangat & Dukungan', text: 'Selamat datang di GENREVERSE! Saling dukung dan jaga batas sehat.', badge: 'Anggota Baru', frame: 'default', accent: 'default', createdAt: todayISO(), reply: '' }
+        ],
+        safeTickets: [],
+        rewards: [
+          { id: 'rw_frame_cyan', kind: 'frame', value: 'eq-frame-cyan', title: 'Frame Cyan Aurora', desc: 'Bingkai neon cyan di postingan Voice Wall.', cost: 25, type: 'item' },
+          { id: 'rw_frame_gold', kind: 'frame', value: 'eq-frame-gold', title: 'Frame Emas GenRe', desc: 'Bingkai emas eksklusif di Voice Wall.', cost: 40, type: 'item' },
+          { id: 'rw_accent_aurora', kind: 'accent', value: 'eq-accent-aurora', title: 'Aksen Gradasi Laut', desc: 'Latar gradasi biru-cyan pada kartu.', cost: 30, type: 'item' },
+          { id: 'rw_badge_guard', kind: 'badge', value: 'Penjaga Batas', desc: 'Lencana khusus di Voice Wall & profil.', cost: 20, type: 'item' },
+          { id: 'rw_event_pik', kind: 'event', value: 'Workshop Peer Counselor', title: 'Event: Workshop Peer Counselor', desc: 'Klaim tiket event PIK-R (1x).', cost: 50, type: 'event' }
+        ],
+        claimedEvents: [],
+        analytics: { totalVisits: 0 }
+      };
+    }
+
+    let state = loadState();
+    let isAdmin = false;
+    let mythGuesses = {};
+    let quizGuesses = {};
+    let qIdx = 0;
+
+    // Memory Match state
+    let memRound = 1;
+    let memCards = [];
+    let memOpen = [];
+    let memLocked = false;
+    let memMatched = 0;
+    let memMoves = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const def = defaultState();
+        return {
+          ...def,
+          ...parsed,
+          streak: { ...def.streak, ...(parsed.streak || {}) },
+          inventory: { ...def.inventory, ...(parsed.inventory || {}) },
+          copy: { ...def.copy, ...(parsed.copy || {}) },
+          analytics: { ...def.analytics, ...(parsed.analytics || {}) }
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function grantXP(pts) {
+      const today = todayISO();
+      if (state.streak.lastDate !== today) {
+        state.streak.count = (Number(state.streak.count) || 0) + 1;
+        state.streak.lastDate = today;
+      }
+      state.xp = (Number(state.xp) || 0) + Number(pts || 0);
+      saveState();
+      syncChrome();
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', !!state.dark);
+      document.getElementById('theme-icon').textContent = state.dark ? '☀️' : '🌙';
+    }
+
+    function applyCopy() {
+      document.querySelectorAll('[data-copy]').forEach(el => {
+        const key = el.dataset.copy;
+        if (state.copy && state.copy[key]) el.textContent = state.copy[key];
+      });
+    }
+
+    function syncChrome() {
+      document.getElementById('hdr-xp').textContent = state.xp;
+      document.getElementById('hdr-streak').textContent = state.streak.count;
+      document.getElementById('hero-xp').textContent = state.xp;
+      document.getElementById('hero-streak').textContent = state.streak.count;
+      document.getElementById('hero-badge').textContent = state.equippedBadge;
+      document.getElementById('hero-xp-bar').style.width = Math.min(100, state.xp % 100) + '%';
+      document.getElementById('admin-lock-icon').textContent = isAdmin ? '🔓' : '🔒';
+      const vb = document.getElementById('voice-badge-pill');
+      if (vb) vb.textContent = `Anonim · ${state.equippedBadge}`;
+      const rx = document.getElementById('rewards-xp');
+      if (rx) rx.textContent = state.xp;
+    }
+
+    function switchPage(page) {
+      if (page === 'admin' && !isAdmin) {
+        document.getElementById('auth-password').value = '';
+        document.getElementById('auth-modal').classList.remove('hidden');
+        return;
+      }
+      document.querySelectorAll('.page-view').forEach(s => s.classList.add('hidden'));
+      document.getElementById('page-' + page)?.classList.remove('hidden');
+      document.getElementById('bottom-dock').classList.toggle('hidden', page === 'admin');
+      document.querySelectorAll('.dock-btn').forEach(b => {
+        const active = b.dataset.nav === page;
+        b.classList.toggle('bg-sky-500/20', active);
+        b.classList.toggle('ring-1', active);
+        b.classList.toggle('ring-cyan-300/50', active);
+      });
+
+      if (page === 'home') renderHome();
+      if (page === 'explore') renderExplore();
+      if (page === 'games') { if (!memCards.length) initMemory(false); renderMyths(); renderQuiz(); }
+      if (page === 'voice') renderVoice();
+      if (page === 'safe') renderSafe();
+      if (page === 'rewards') renderRewards();
+      if (page === 'admin') renderAdmin();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Home
+    function renderHome() {
+      applyCopy();
+      const rt = state.realTalk[state.rtIdx % state.realTalk.length] || { tag: 'GenRe', quote: '"Tetap tumbuh."', sub: '' };
+      document.getElementById('rt-box').innerHTML = `
+        <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full glass-surface">${esc(rt.tag)}</span>
+        <p class="text-sm sm:text-base font-black mt-2">${esc(rt.quote)}</p>
+        <p class="text-xs muted-copy">${esc(rt.sub)}</p>`;
+      document.getElementById('qotd-question').textContent = state.todayQuestion;
+    }
+
+    // Explore
+    function renderExplore() {
+      const q = (document.getElementById('explore-search')?.value || '').trim().toLowerCase();
+      const cat = document.getElementById('explore-category')?.value || 'Semua';
+      const rows = state.articles.filter(a => (cat === 'Semua' || a.category === cat) && (!q || `${a.title} ${a.summary} ${a.body}`.toLowerCase().includes(q)));
+      document.getElementById('explore-grid').innerHTML = rows.map(a => `
+        <button type="button" data-action="open-reader" data-id="${esc(a.id)}" class="glass-card rounded-3xl p-5 text-left space-y-2 cursor-pointer hover:scale-[1.01] transition">
+          <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full glass-surface">${esc(a.category)}</span>
+          <h3 class="font-black text-base">${esc(a.title)}</h3>
+          <p class="text-xs muted-copy">${esc(a.summary)}</p>
+          <div class="text-xs font-extrabold pt-1">Baca artikel &amp; poin →</div>
+        </button>`).join('') || '<p class="text-sm muted-copy col-span-full">Tidak ada artikel.</p>';
+    }
+
+    function openReader(id) {
+      const a = state.articles.find(x => x.id === id);
+      if (!a) return;
+      document.getElementById('rm-cat').textContent = a.category;
+      document.getElementById('rm-title').textContent = a.title;
+      document.getElementById('rm-summary').textContent = a.summary;
+      document.getElementById('rm-body').innerHTML = String(a.body || '').split('\n\n').map(p => `<p>${esc(p)}</p>`).join('');
+      document.getElementById('rm-points').innerHTML = (a.points || []).map(p => `<li>${esc(p)}</li>`).join('');
+      document.getElementById('reader-modal').classList.remove('hidden');
+    }
+
+    // Memory Match (👌 face-down front before flipping)
+    const DECKS = {
+      genre8: ['PUP', '8 Fungsi', 'Anti-NAPZA', 'Anti-HIV', 'Life Skills', 'Keluarga'],
+      antibullying: ['Upstander', 'Empati', 'Lapor BK', 'Aman Digital', 'Ruang Aman', 'Respek'],
+      lifeplan: ['Batas Diri', 'Target', 'Tabungan', 'Mentor', 'Refleksi', 'Konsisten']
+    };
+    const ROUND_ICONS = [
+      ['🌱', '🛡️', '🧭', '✨', '🤝', '🎯'],
+      ['🌊', '⚡', '🕊️', '💬', '☀️', '🏅'],
+      ['🍃', '🧩', '📚', '🌿', '🔒', '💎']
+    ];
+
+    function initMemory(incRound) {
+      if (incRound) memRound += 1;
+      const deckKey = document.getElementById('mem-deck')?.value || 'genre8';
+      const labels = DECKS[deckKey] || DECKS.genre8;
+      const icons = ROUND_ICONS[(memRound - 1) % ROUND_ICONS.length];
+      const pairs = labels.map((label, i) => ({ label, icon: icons[i % icons.length] }));
+      memCards = [...pairs, ...pairs]
+        .map((p, idx) => ({ id: idx, label: p.label, icon: p.icon, open: false, done: false }))
+        .sort(() => Math.random() - 0.5);
+      memOpen = []; memLocked = false; memMatched = 0; memMoves = 0;
+      document.getElementById('mem-win').classList.add('hidden');
+      renderMemory();
+    }
+
+    function renderMemory() {
+      document.getElementById('mem-meta').textContent = `Ronde #${memRound} · Langkah: ${memMoves} · Cocok: ${memMatched}/${memCards.length / 2}`;
+      document.getElementById('mem-grid').innerHTML = memCards.map((c, i) => {
+        const show = c.open || c.done;
+        let extra = 'glass-surface hover:border-cyan-300';
+        if (c.done) extra = 'bg-emerald-500/30 border-emerald-300';
+        else if (c.open) extra = 'bg-[#0F5ED6] text-white border-cyan-300';
+        return `<button type="button" data-action="flip-mem" data-idx="${i}" class="mem-card h-24 rounded-2xl border p-2 flex flex-col items-center justify-center gap-1 cursor-pointer ${extra}">
+          ${show ? `<span class="text-2xl">${c.icon}</span><span class="text-[11px] font-extrabold leading-tight text-center">${esc(c.label)}</span>` : `<span class="text-3xl">👌</span>`}
+        </button>`;
+      }).join('');
+    }
+
+    function flipMem(idx) {
+      if (memLocked) return;
+      const c = memCards[idx];
+      if (!c || c.open || c.done) return;
+      c.open = true; memOpen.push(idx); renderMemory();
+      if (memOpen.length === 2) {
+        memMoves += 1;
+        const [a, b] = memOpen;
+        if (memCards[a].label === memCards[b].label) {
+          memCards[a].done = true; memCards[b].done = true; memMatched += 1; memOpen = [];
+          renderMemory();
+          if (memMatched === memCards.length / 2) {
+            grantXP(25);
+            document.getElementById('mem-win').classList.remove('hidden');
+            toast('Menang! +25 Petir ⚡');
+          }
+        } else {
+          memLocked = true;
+          setTimeout(() => {
+            memCards[a].open = false; memCards[b].open = false;
+            memOpen = []; memLocked = false; renderMemory();
+          }, 550);
+        }
+      }
+    }
+
+    // Mitos vs Fakta (choose-first before explanation)
+    function renderMyths() {
+      const score = state.myths.reduce((s, m) => s + (state.mythClaimed.includes(m.id) ? (Number(m.xp) || 10) : 0), 0);
+      document.getElementById('myths-score').textContent = `Skor: ${score}`;
+      document.getElementById('myths-grid').innerHTML = state.myths.map(m => {
+        const picked = mythGuesses[m.id];
+        const ok = picked !== undefined && ((picked === 'mitos') === Boolean(m.isMyth));
+        return `<div class="glass-surface rounded-2xl p-4 space-y-3">
+          <div class="flex justify-between text-[11px] font-extrabold"><span>${esc(m.category)}</span><span>+${m.xp} ⚡</span></div>
+          <p class="text-sm font-black">${esc(m.statement)}</p>
+          <div class="flex gap-2">
+            <button type="button" data-action="pick-myth" data-id="${esc(m.id)}" data-choice="mitos" class="flex-1 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${picked === 'mitos' ? (m.isMyth ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white') : 'glass-card'}">Mitos</button>
+            <button type="button" data-action="pick-myth" data-id="${esc(m.id)}" data-choice="fakta" class="flex-1 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${picked === 'fakta' ? (!m.isMyth ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white') : 'glass-card'}">Fakta</button>
+          </div>
+          ${picked !== undefined ? `<div class="rounded-xl p-3 text-xs ${ok ? 'bg-emerald-500/20 border border-emerald-400/50' : 'bg-rose-500/20 border border-rose-400/50'}"><div class="font-black">${ok ? '✓ Benar!' : `✗ Salah — Jawaban: ${m.isMyth ? 'MITOS' : 'FAKTA'}`}</div><p class="mt-1">${esc(m.explanation)}</p></div>` : '<p class="text-[11px] muted-copy">Pilih Mitos atau Fakta dulu untuk membuka penjelasan.</p>'}
+        </div>`;
+      }).join('');
+    }
+
+    // Kuis Refleksi GenRe (5 critical questions)
+    function renderQuiz() {
+      const list = state.quiz.length ? state.quiz : defaultState().quiz;
+      const item = list[qIdx % list.length];
+      const picked = quizGuesses[item.id];
+      const ok = picked !== undefined && picked === Number(item.ans);
+      const score = list.reduce((s, q) => s + (state.quizClaimed.includes(q.id) ? (Number(q.xp) || 15) : 0), 0);
+      const maxScore = list.reduce((s, q) => s + (Number(q.xp) || 15), 0);
+      document.getElementById('quiz-score').textContent = `Skor: ${score}/${maxScore}`;
+      document.getElementById('quiz-box').innerHTML = `
+        <div class="flex justify-between text-xs font-extrabold"><span>${esc(item.topic)}</span><span class="muted-copy">Soal ${(qIdx % list.length) + 1}/${list.length}</span></div>
+        <p class="font-black text-sm">${esc(item.q)}</p>
+        <div class="space-y-2">
+          ${item.opts.map((o, i) => {
+            let cls = 'glass-card';
+            if (picked === i) cls = i === Number(item.ans) ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white';
+            return `<button type="button" data-action="ans-quiz" data-id="${esc(item.id)}" data-opt="${i}" class="w-full p-3 rounded-xl text-left text-xs font-bold cursor-pointer ${cls}">${esc(o)}</button>`;
+          }).join('')}
+        </div>
+        ${picked !== undefined ? `<div class="rounded-xl p-3 text-xs ${ok ? 'bg-emerald-500/20 border border-emerald-400/50' : 'bg-amber-500/20 border border-amber-400/50'}"><div class="font-black">${ok ? '✓ Analisis Tepat!' : '△ Perlu Refleksi'}</div><p class="mt-1">${esc(item.reflection)}</p></div>` : ''}
+        <div class="flex justify-between pt-2">
+          <button type="button" data-action="quiz-prev" class="px-3.5 py-1.5 rounded-xl glass-card text-xs font-extrabold cursor-pointer">← Sebelumnya</button>
+          <button type="button" data-action="quiz-next" class="px-3.5 py-1.5 rounded-xl bg-[#0F5ED6] text-white text-xs font-extrabold cursor-pointer">Berikutnya →</button>
+        </div>`;
+    }
+
+    // Voice Wall & Safe Space
+    function renderVoice() {
+      document.getElementById('voice-grid').innerHTML = state.voicePosts.map(p => `
+        <article class="glass-card rounded-3xl p-4 space-y-2 ${p.frame === 'eq-frame-cyan' ? 'eq-frame-cyan' : p.frame === 'eq-frame-gold' ? 'eq-frame-gold' : ''} ${p.accent === 'eq-accent-aurora' ? 'eq-accent-aurora' : ''}">
+          <div class="flex justify-between text-xs font-extrabold"><span>Anonim · ${esc(p.badge)}</span><span class="px-2.5 py-0.5 rounded-full glass-surface">${esc(p.topic)}</span></div>
+          <p class="text-sm">${esc(p.text)}</p>
+          ${p.reply ? `<div class="rounded-xl glass-surface p-2.5 text-xs"><strong>Balasan Admin:</strong> ${esc(p.reply)}</div>` : ''}
+        </article>`).join('');
+    }
+
+    function renderSafe() {
+      const q = (document.getElementById('safe-lookup')?.value || '').trim().toLowerCase();
+      const rows = state.safeTickets.filter(t => !q || `${t.id} ${t.category} ${t.status}`.toLowerCase().includes(q));
+      document.getElementById('safe-list').innerHTML = rows.map(t => `
+        <div class="glass-surface rounded-2xl p-3.5 text-xs space-y-1.5">
+          <div class="flex justify-between font-extrabold"><span class="font-mono">${esc(t.id)}</span><span>${esc(t.status)}</span></div>
+          <div class="font-bold">${esc(t.category)} ${t.alias ? `· ${esc(t.alias)}` : ''}</div>
+          <p>${esc(t.detail)}</p>
+          ${t.reply ? `<div class="rounded-xl glass-card p-2.5"><strong>Balasan Admin:</strong> ${esc(t.reply)}</div>` : '<div class="muted-copy">Menunggu tanggapan Admin/BK.</div>'}
+        </div>`).join('') || '<p class="text-xs muted-copy">Belum ada tiket.</p>';
+    }
+
+    // Rewards & Strict One-Time Inventory (Pakai / Lepas)
+    function renderRewards() {
+      document.getElementById('rewards-xp').textContent = state.xp;
+      document.getElementById('inv-badge-text').textContent = state.equippedBadge;
+      document.getElementById('inv-frame-text').textContent = `Frame: ${state.equippedFrame === 'default' ? 'Standar' : state.equippedFrame}`;
+      document.getElementById('inv-preview').className = `glass-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2 ${state.equippedFrame === 'eq-frame-cyan' ? 'eq-frame-cyan' : state.equippedFrame === 'eq-frame-gold' ? 'eq-frame-gold' : ''} ${state.equippedAccent === 'eq-accent-aurora' ? 'eq-accent-aurora' : ''}`;
+
+      const invRows = [
+        ...state.inventory.frames.map(f => ({ kind: 'frame', val: f, label: f === 'default' ? 'Frame Standar' : f, active: state.equippedFrame === f })),
+        ...state.inventory.accents.map(a => ({ kind: 'accent', val: a, label: a === 'default' ? 'Aksen Standar' : a, active: state.equippedAccent === a })),
+        ...state.inventory.badges.map(b => ({ kind: 'badge', val: b, label: `Lencana: ${b}`, active: state.equippedBadge === b }))
+      ];
+      document.getElementById('inv-list').innerHTML = invRows.map(x => `
+        <div class="glass-surface rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
+          <span class="font-extrabold truncate">${esc(x.label)}</span>
+          <button type="button" data-action="toggle-equip" data-kind="${esc(x.kind)}" data-val="${esc(x.val)}" class="px-3 py-1.5 rounded-xl font-extrabold cursor-pointer ${x.active ? 'bg-amber-400 text-slate-950' : 'bg-[#0F5ED6] text-white'}">${x.active ? 'Lepas' : 'Pakai'}</button>
+        </div>`).join('');
+
+      document.getElementById('rewards-grid').innerHTML = state.rewards.map(r => {
+        const isEvent = r.type === 'event';
+        const owned = isEvent
+          ? state.claimedEvents.includes(r.id)
+          : (r.kind === 'frame' ? state.inventory.frames.includes(r.value) : r.kind === 'accent' ? state.inventory.accents.includes(r.value) : state.inventory.badges.includes(r.value));
+        const active = !isEvent && ((r.kind === 'frame' && state.equippedFrame === r.value) || (r.kind === 'accent' && state.equippedAccent === r.value) || (r.kind === 'badge' && state.equippedBadge === r.value));
+        return `<div class="glass-surface rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex justify-between text-xs font-extrabold"><span>${esc(r.kind.toUpperCase())}</span><span>⚡ ${r.cost}</span></div>
+            <h4 class="font-black text-sm mt-1">${esc(r.title)}</h4>
+            <p class="text-xs muted-copy mt-1">${esc(r.desc)}</p>
+          </div>
+          ${owned
+            ? (isEvent
+              ? `<button type="button" disabled class="w-full py-2 rounded-xl text-xs font-extrabold bg-emerald-600/30 border border-emerald-400/50 cursor-not-allowed">✓ Sudah Diklaim (1x)</button>`
+              : `<button type="button" data-action="toggle-equip" data-kind="${esc(r.kind)}" data-val="${esc(r.value)}" class="w-full py-2 rounded-xl text-xs font-extrabold cursor-pointer ${active ? 'bg-amber-400 text-slate-950' : 'bg-emerald-600 text-white'}">${active ? 'Lepas' : 'Pakai'}</button>`)
+            : `<button type="button" data-action="redeem" data-id="${esc(r.id)}" class="w-full py-2 rounded-xl text-xs font-extrabold bg-[#0F5ED6] text-white cursor-pointer">Tukar ${r.cost} ⚡</button>`}
+        </div>`;
+      }).join('');
+    }
+
+    // Admin God-View
+    function switchAdminTab(tab) {
+      document.querySelectorAll('.apanel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('apanel-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.atab').forEach(b => {
+        const active = b.dataset.atab === tab;
+        b.className = `atab px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${active ? 'bg-[#0F5ED6] text-white' : 'glass-surface'}`;
+      });
+    }
+
+    function renderAdmin() {
+      if (!isAdmin) return;
+      document.getElementById('adm-visits').textContent = state.analytics.totalVisits;
+      document.getElementById('adm-qotd').textContent = state.todayAnswers.length;
+      document.getElementById('adm-voice').textContent = state.voicePosts.length;
+      document.getElementById('adm-safe').textContent = state.safeTickets.length;
+
+      document.getElementById('apanel-inbox').innerHTML = `
+        <div class="space-y-2.5">
+          <h3 class="font-black text-base">Kotak Masuk Today's Question</h3>
+          ${state.todayAnswers.map((a, i) => `<div class="glass-surface rounded-2xl p-3 text-xs flex justify-between items-center gap-2"><div><span class="font-bold muted-copy">${esc(a.at)}</span><p class="mt-0.5 font-semibold">${esc(a.text)}</p></div><button type="button" data-action="del-qotd" data-idx="${i}" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold cursor-pointer">Hapus</button></div>`).join('') || '<p class="text-xs muted-copy">Belum ada jawaban.</p>'}
+        </div>
+        <div class="pt-4 border-t border-cyan-300/20 space-y-2.5">
+          <h3 class="font-black text-base">Moderasi Voice Wall</h3>
+          ${state.voicePosts.map(p => `<div class="glass-surface rounded-2xl p-3 text-xs space-y-2">
+            <div class="flex justify-between font-bold"><span>${esc(p.topic)} · ${esc(p.badge)}</span><span>${esc(p.createdAt)}</span></div>
+            <p>${esc(p.text)}</p>
+            <div class="flex gap-2">
+              <input id="vr-${p.id}" value="${esc(p.reply || '')}" placeholder="Balasan admin..." class="flex-1 rounded-xl glass-card px-3 py-1.5 outline-none" />
+              <button type="button" data-action="reply-voice" data-id="${esc(p.id)}" class="px-3 py-1.5 rounded-xl bg-[#0F5ED6] text-white font-bold cursor-pointer">Balas</button>
+              <button type="button" data-action="del-voice" data-id="${esc(p.id)}" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold cursor-pointer">Hapus</button>
+            </div>
+          </div>`).join('')}
+        </div>`;
+
+      document.getElementById('apanel-cms').innerHTML = `
+        <div class="space-y-2.5">
+          <h3 class="font-black text-base">Copy Override &amp; Today's Question</h3>
+          <input id="cms-ht" value="${esc(state.copy.hero_title)}" placeholder="Judul Beranda" class="w-full rounded-xl glass-surface px-3 py-2 text-xs outline-none" />
+          <input id="cms-hs" value="${esc(state.copy.hero_subtitle)}" placeholder="Subjudul Beranda" class="w-full rounded-xl glass-surface px-3 py-2 text-xs outline-none" />
+          <div class="flex gap-2">
+            <input id="cms-tq" value="${esc(state.todayQuestion)}" placeholder="Today's Question" class="flex-1 rounded-xl glass-surface px-3 py-2 text-xs outline-none" />
+            <button type="button" data-action="save-copy" class="px-4 py-2 rounded-xl bg-[#0F5ED6] text-white text-xs font-extrabold cursor-pointer">Simpan</button>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-cyan-300/20 space-y-2.5">
+          <h3 class="font-black text-base">CMS Explore / Ruang Informasi</h3>
+          <div class="grid sm:grid-cols-3 gap-2 text-xs">
+            <input id="new-kb-title" placeholder="Judul artikel baru..." class="rounded-xl glass-surface px-3 py-2 outline-none" />
+            <input id="new-kb-cat" value="8 Substansi GenRe" class="rounded-xl glass-surface px-3 py-2 outline-none" />
+            <button type="button" data-action="add-kb" class="rounded-xl bg-emerald-600 text-white font-extrabold py-2 cursor-pointer">+ Tambah</button>
+          </div>
+          <textarea id="new-kb-body" rows="2" placeholder="Isi lengkap artikel..." class="w-full rounded-xl glass-surface px-3 py-2 text-xs outline-none"></textarea>
+          ${state.articles.map(a => `<div class="glass-surface rounded-2xl p-3 space-y-2 text-xs">
+            <div class="grid sm:grid-cols-3 gap-2">
+              <input id="kbt-${a.id}" value="${esc(a.title)}" class="sm:col-span-2 rounded-xl glass-card px-2.5 py-1.5 outline-none" />
+              <div class="flex gap-1"><button type="button" data-action="save-kb" data-id="${esc(a.id)}" class="flex-1 rounded-xl bg-[#0F5ED6] text-white font-bold cursor-pointer">Simpan</button><button type="button" data-action="del-kb" data-id="${esc(a.id)}" class="px-2.5 rounded-xl bg-rose-600 text-white font-bold cursor-pointer">Hapus</button></div>
+            </div>
+            <textarea id="kbb-${a.id}" rows="2" class="w-full rounded-xl glass-card px-2.5 py-1.5 outline-none">${esc(a.body)}</textarea>
+            <input id="kbp-${a.id}" value="${esc((a.points || []).join(' | '))}" placeholder="Poin (pisah | )" class="w-full rounded-xl glass-card px-2.5 py-1.5 outline-none" />
+          </div>`).join('')}
+        </div>
+
+        <div class="pt-4 border-t border-cyan-300/20 space-y-2.5">
+          <h3 class="font-black text-base">CMS Mitos vs Fakta</h3>
+          ${state.myths.map(m => `<div class="glass-surface rounded-2xl p-3 space-y-2 text-xs">
+            <div class="grid sm:grid-cols-4 gap-2">
+              <input id="ms-${m.id}" value="${esc(m.statement)}" class="sm:col-span-2 rounded-xl glass-card px-2.5 py-1.5 outline-none" />
+              <select id="ma-${m.id}" class="rounded-xl glass-card px-2 py-1.5 font-bold outline-none"><option value="mitos" ${m.isMyth ? 'selected' : ''}>Mitos</option><option value="fakta" ${!m.isMyth ? 'selected' : ''}>Fakta</option></select>
+              <button type="button" data-action="save-myth" data-id="${esc(m.id)}" class="rounded-xl bg-[#0F5ED6] text-white font-bold cursor-pointer">Simpan</button>
+            </div>
+            <textarea id="me-${m.id}" rows="2" class="w-full rounded-xl glass-card px-2.5 py-1.5 outline-none">${esc(m.explanation)}</textarea>
+          </div>`).join('')}
+        </div>
+
+        <div class="pt-4 border-t border-cyan-300/20 space-y-2.5">
+          <h3 class="font-black text-base">CMS Real Talk</h3>
+          ${state.realTalk.map(r => `<div class="glass-surface rounded-2xl p-3 space-y-2 text-xs">
+            <input id="rtq-${r.id}" value="${esc(r.quote)}" class="w-full rounded-xl glass-card px-2.5 py-1.5 outline-none" />
+            <div class="flex gap-2">
+              <input id="rts-${r.id}" value="${esc(r.sub)}" class="flex-1 rounded-xl glass-card px-2.5 py-1.5 outline-none" />
+              <button type="button" data-action="save-rt" data-id="${esc(r.id)}" class="px-3 rounded-xl bg-[#0F5ED6] text-white font-bold cursor-pointer">Simpan</button>
+            </div>
+          </div>`).join('')}
+        </div>`;
+
+      document.getElementById('apanel-safe').innerHTML = state.safeTickets.map(t => `
+        <div class="glass-surface rounded-2xl p-3.5 space-y-2 text-xs">
+          <div class="flex justify-between font-extrabold"><span class="font-mono">${esc(t.id)}</span><span>${esc(t.category)} · ${esc(t.status)}</span></div>
+          <p>${esc(t.detail)}</p>
+          <div class="flex flex-wrap gap-2">
+            <select id="ss-${t.id}" class="rounded-xl glass-card px-2.5 py-1.5 font-bold outline-none"><option ${t.status === 'Menunggu' ? 'selected' : ''}>Menunggu</option><option ${t.status === 'Diproses' ? 'selected' : ''}>Diproses</option><option ${t.status === 'Selesai' ? 'selected' : ''}>Selesai</option></select>
+            <input id="sr-${t.id}" value="${esc(t.reply || '')}" placeholder="Balasan konselor..." class="flex-1 rounded-xl glass-card px-3 py-1.5 outline-none" />
+            <button type="button" data-action="save-safe" data-id="${esc(t.id)}" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold cursor-pointer">Simpan</button>
+          </div>
+        </div>`).join('') || '<p class="text-xs muted-copy">Belum ada tiket Safe Space.</p>';
+    }
+
+    // Delegated Click Events
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const act = btn.dataset.action;
+
+      if (act === 'nav') return switchPage(btn.dataset.page);
+      if (act === 'toggle-theme') { state.dark = !state.dark; applyTheme(); saveState(); return; }
+      if (act === 'admin-pill') {
+        if (isAdmin) return switchPage('admin');
+        document.getElementById('auth-password').value = '';
+        document.getElementById('auth-modal').classList.remove('hidden');
+        return;
+      }
+      if (act === 'close-auth') return document.getElementById('auth-modal').classList.add('hidden');
+      if (act === 'submit-auth') {
+        const pw = document.getElementById('auth-password').value.trim();
+        const rec = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+        if (rec && (await hashSalted(pw, rec.salt)) === rec.hash) {
+          isAdmin = true;
+          document.getElementById('auth-modal').classList.add('hidden');
+          syncChrome();
+          switchPage('admin');
+          toast('Mode Admin aktif.');
+        } else {
+          toast('Sandi admin salah.');
+        }
+        return;
+      }
+      if (act === 'lock-admin') { isAdmin = false; syncChrome(); switchPage('home'); return toast('Admin dikunci.'); }
+      if (act === 'admin-tab') return switchAdminTab(btn.dataset.atab);
+      if (act === 'export-json') {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+        a.download = 'genreverse-v7-backup.json';
+        a.click();
+        return;
+      }
+      if (act === 'mood') {
+        grantXP(10);
+        document.getElementById('mood-status').textContent = `${btn.dataset.emoji} Mood "${btn.dataset.label}" tersimpan (+10 ⚡).`;
+        return toast('Mood tercatat (+10 ⚡).');
+      }
+      if (act === 'rt-next') { state.rtIdx += 1; saveState(); return renderHome(); }
+      if (act === 'submit-qotd') {
+        const inp = document.getElementById('qotd-input');
+        const text = inp.value.trim();
+        if (!text) return toast('Tulis jawaban terlebih dahulu.');
+        state.todayAnswers.unshift({ text, at: todayISO() });
+        inp.value = '';
+        grantXP(10);
+        document.getElementById('qotd-status').textContent = 'Jawaban terkirim ke kotak masuk Admin.';
+        return toast('Jawaban terkirim (+10 ⚡).');
+      }
+      if (act === 'open-reader') return openReader(btn.dataset.id);
+      if (act === 'close-reader') return document.getElementById('reader-modal').classList.add('hidden');
+      if (act === 'game-tab') {
+        const tab = btn.dataset.gtab;
+        ['memory', 'myths', 'quiz'].forEach(t => {
+          document.getElementById('gpanel-' + t).classList.toggle('hidden', t !== tab);
+          document.getElementById('gtab-' + t).className = `py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer ${t === tab ? 'bg-[#0F5ED6] text-white' : 'glass-surface'}`;
+        });
+        return;
+      }
+      if (act === 'mem-round') return initMemory(true);
+      if (act === 'flip-mem') return flipMem(Number(btn.dataset.idx));
+      if (act === 'pick-myth') {
+        const m = state.myths.find(x => x.id === btn.dataset.id);
+        if (!m) return;
+        mythGuesses[m.id] = btn.dataset.choice;
+        const ok = (btn.dataset.choice === 'mitos') === Boolean(m.isMyth);
+        if (ok && !state.mythClaimed.includes(m.id)) {
+          state.mythClaimed.push(m.id);
+          grantXP(Number(m.xp) || 10);
+          toast(`Benar! +${m.xp} ⚡`);
+        } else saveState();
+        return renderMyths();
+      }
+      if (act === 'ans-quiz') {
+        const q = state.quiz.find(x => x.id === btn.dataset.id);
+        if (!q) return;
+        const opt = Number(btn.dataset.opt);
+        quizGuesses[q.id] = opt;
+        if (opt === Number(q.ans) && !state.quizClaimed.includes(q.id)) {
+          state.quizClaimed.push(q.id);
+          grantXP(Number(q.xp) || 15);
+          toast(`Analisis tepat! +${q.xp} ⚡`);
+        } else saveState();
+        return renderQuiz();
+      }
+      if (act === 'quiz-prev') { qIdx = (qIdx - 1 + state.quiz.length) % state.quiz.length; return renderQuiz(); }
+      if (act === 'quiz-next') { qIdx = (qIdx + 1) % state.quiz.length; return renderQuiz(); }
+      if (act === 'post-voice') {
+        const inp = document.getElementById('voice-text');
+        const text = inp.value.trim();
+        if (!text) return toast('Tulis pesan terlebih dahulu.');
+        state.voicePosts.unshift({ id: 'vw_' + Date.now().toString(36), topic: document.getElementById('voice-topic').value, text, badge: state.equippedBadge, frame: state.equippedFrame, accent: state.equippedAccent, createdAt: todayISO(), reply: '' });
+        inp.value = '';
+        grantXP(10);
+        renderVoice();
+        return toast('Pesan tampil di Voice Wall (+10 ⚡).');
+      }
+      if (act === 'create-safe') {
+        const detail = document.getElementById('safe-detail').value.trim();
+        if (!detail) return toast('Ceritakan kondisimu terlebih dahulu.');
+        const code = 'SAFE-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+        state.safeTickets.unshift({ id: code, category: document.getElementById('safe-category').value, alias: document.getElementById('safe-alias').value.trim(), detail, status: 'Menunggu', reply: '' });
+        document.getElementById('safe-detail').value = '';
+        saveState();
+        renderSafe();
+        return toast(`Tiket ${code} dibuat.`);
+      }
+      if (act === 'redeem') {
+        const r = state.rewards.find(x => x.id === btn.dataset.id);
+        if (!r) return;
+        if (state.xp < r.cost) return toast('Saldo Petir ⚡ belum cukup.');
+        state.xp -= r.cost;
+        if (r.type === 'event') state.claimedEvents.push(r.id);
+        else if (r.kind === 'frame') { state.inventory.frames.push(r.value); state.equippedFrame = r.value; }
+        else if (r.kind === 'accent') { state.inventory.accents.push(r.value); state.equippedAccent = r.value; }
+        else { state.inventory.badges.push(r.value); state.equippedBadge = r.value; }
+        saveState();
+        syncChrome();
+        renderRewards();
+        return toast(`${r.title} berhasil ditukar.`);
+      }
+      if (act === 'toggle-equip') {
+        const k = btn.dataset.kind;
+        const v = btn.dataset.val;
+        if (k === 'frame') state.equippedFrame = state.equippedFrame === v ? 'default' : v;
+        if (k === 'accent') state.equippedAccent = state.equippedAccent === v ? 'default' : v;
+        if (k === 'badge') state.equippedBadge = state.equippedBadge === v ? 'Anggota Baru' : v;
+        saveState();
+        syncChrome();
+        return renderRewards();
+      }
+      if (act === 'del-qotd') { state.todayAnswers.splice(Number(btn.dataset.idx), 1); saveState(); return renderAdmin(); }
+      if (act === 'reply-voice') {
+        const p = state.voicePosts.find(x => x.id === btn.dataset.id);
+        if (p) { p.reply = document.getElementById('vr-' + p.id).value.trim(); saveState(); toast('Balasan tersimpan.'); }
+        return;
+      }
+      if (act === 'del-voice') { state.voicePosts = state.voicePosts.filter(x => x.id !== btn.dataset.id); saveState(); return renderAdmin(); }
+      if (act === 'save-copy') {
+        state.copy.hero_title = document.getElementById('cms-ht').value.trim() || state.copy.hero_title;
+        state.copy.hero_subtitle = document.getElementById('cms-hs').value.trim() || state.copy.hero_subtitle;
+        state.todayQuestion = document.getElementById('cms-tq').value.trim() || state.todayQuestion;
+        saveState(); applyCopy(); renderHome();
+        return toast('Teks & Today\'s Question diperbarui.');
+      }
+      if (act === 'add-kb') {
+        const title = document.getElementById('new-kb-title').value.trim();
+        const body = document.getElementById('new-kb-body').value.trim();
+        if (!title || !body) return toast('Lengkapi judul & isi.');
+        state.articles.unshift({ id: 'kb_' + Date.now().toString(36), category: document.getElementById('new-kb-cat').value.trim() || '8 Substansi GenRe', title, summary: body.slice(0, 90), body, points: [] });
+        saveState(); renderAdmin();
+        return toast('Artikel ditambahkan.');
+      }
+      if (act === 'save-kb') {
+        const a = state.articles.find(x => x.id === btn.dataset.id);
+        if (!a) return;
+        a.title = document.getElementById('kbt-' + a.id).value.trim() || a.title;
+        a.body = document.getElementById('kbb-' + a.id).value.trim() || a.body;
+        a.points = document.getElementById('kbp-' + a.id).value.split('|').map(s => s.trim()).filter(Boolean);
+        saveState();
+        return toast('Artikel diperbarui.');
+      }
+      if (act === 'del-kb') { state.articles = state.articles.filter(x => x.id !== btn.dataset.id); saveState(); return renderAdmin(); }
+      if (act === 'save-myth') {
+        const m = state.myths.find(x => x.id === btn.dataset.id);
+        if (!m) return;
+        m.statement = document.getElementById('ms-' + m.id).value.trim() || m.statement;
+        m.isMyth = document.getElementById('ma-' + m.id).value === 'mitos';
+        m.explanation = document.getElementById('me-' + m.id).value.trim() || m.explanation;
+        delete mythGuesses[m.id];
+        saveState();
+        return toast('Mitos/Fakta diperbarui.');
+      }
+      if (act === 'save-rt') {
+        const r = state.realTalk.find(x => x.id === btn.dataset.id);
+        if (!r) return;
+        r.quote = document.getElementById('rtq-' + r.id).value.trim() || r.quote;
+        r.sub = document.getElementById('rts-' + r.id).value.trim();
+        saveState(); renderHome();
+        return toast('Real Talk diperbarui.');
+      }
+      if (act === 'save-safe') {
+        const t = state.safeTickets.find(x => x.id === btn.dataset.id);
+        if (!t) return;
+        t.status = document.getElementById('ss-' + t.id).value;
+        t.reply = document.getElementById('sr-' + t.id).value.trim();
+        saveState(); renderAdmin();
+        return toast('Tiket diperbarui.');
+      }
+      if (act === 'reset-data') {
+        localStorage.removeItem(STATE_KEY);
+        state = defaultState();
+        mythGuesses = {}; quizGuesses = {}; qIdx = 0; memCards = [];
+        applyTheme(); applyCopy(); syncChrome(); renderHome(); renderAdmin();
+        return toast('Cache & data v7 direset ke 0.');
+      }
+    });
+
+    document.addEventListener('input', (e) => {
+      if (e.target.id === 'explore-search') renderExplore();
+      if (e.target.id === 'safe-lookup') renderSafe();
+    });
+    document.addEventListener('change', (e) => {
+      if (e.target.id === 'explore-category') renderExplore();
+      if (e.target.id === 'mem-deck') initMemory(false);
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await ensureSeedAuth();
+      state.analytics.totalVisits = (Number(state.analytics.totalVisits) || 0) + 1;
+      saveState();
+      applyTheme();
+      applyCopy();
+      syncChrome();
+      renderHome();
+      initMemory(false);
+      switchPage('home');
+    });
+  </script>
+</body>
+</html>
